@@ -1,0 +1,259 @@
+/* ── Reset & Variables ──────────────────────── */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  :root {
+    --bg:        #0d0d12;
+    --surface:   #15151e;
+    --panel:     #1c1c28;
+    --border:    #2a2a3a;
+    --accent:    #7c6aff;
+    --accent2:   #ff6a9b;
+    --op-bg:     #1e1a35;
+    --op-hover:  #2e2852;
+    --num-bg:    #1c1c28;
+    --num-hover: #252535;
+    --eq-from:   #7c6aff;
+    --eq-to:     #ff6a9b;
+    --text:      #f0eeff;
+    --muted:     #6b6b88;
+    --radius:    20px;
+    --btn-r:     14px;
+  }
+  
+  /* ── Body & Background ──────────────────────── */
+  body {
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'DM Mono', monospace;
+    overflow: hidden;
+  }
+  
+  /* Atmospheric background blobs */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(124, 106, 255, .18) 0%, transparent 70%);
+    top: -80px;
+    left: -80px;
+  }
+  body::after {
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(255, 106, 155, .14) 0%, transparent 70%);
+    bottom: -60px;
+    right: -60px;
+  }
+  
+  /* ── Wrapper & Entrance Animation ───────────── */
+  .calc-wrap {
+    position: relative;
+    z-index: 1;
+    animation: floatIn .6s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(28px) scale(.96); }
+    to   { opacity: 1; transform: translateY(0)    scale(1); }
+  }
+  
+  /* ── Calculator Shell ───────────────────────── */
+  .calc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    width: 340px;
+    box-shadow:
+      0 0 0 1px rgba(124, 106, 255, .08),
+      0 30px 80px rgba(0, 0, 0, .6),
+      0 0 60px rgba(124, 106, 255, .06);
+  }
+  
+  /* ── Display ────────────────────────────────── */
+  .display {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px 16px;
+    margin-bottom: 20px;
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .display::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(124, 106, 255, .04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  
+  .expression {
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 18px;
+    letter-spacing: .02em;
+    text-align: right;
+    transition: opacity .2s;
+    word-break: break-all;
+  }
+  
+  .main-display {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -.02em;
+    word-break: break-all;
+    text-align: right;
+    line-height: 1;
+    transition: font-size .15s;
+  }
+  .main-display.shrink  { font-size: 28px; }
+  .main-display.shrink2 { font-size: 20px; }
+  
+  /* ── Button Grid ────────────────────────────── */
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  
+  /* ── Base Button ────────────────────────────── */
+  .btn {
+    all: unset;
+    cursor: pointer;
+    border-radius: var(--btn-r);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    position: relative;
+    overflow: hidden;
+    transition: transform .1s, box-shadow .15s, background .15s;
+    user-select: none;
+    border: 1px solid transparent;
+  }
+  
+  /* Ripple */
+  .btn .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    transform: scale(0);
+    animation: ripple .45s linear;
+    pointer-events: none;
+  }
+  @keyframes ripple {
+    to { transform: scale(4); opacity: 0; }
+  }
+  
+  /* ── Button Variants ────────────────────────── */
+  
+  /* Number */
+  .btn-num {
+    background: var(--num-bg);
+    border-color: var(--border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+  }
+  .btn-num:hover  { background: var(--num-hover); border-color: rgba(124, 106, 255, .3); }
+  .btn-num:active { transform: scale(.94); }
+  
+  /* Operator */
+  .btn-op {
+    background: var(--op-bg);
+    border-color: rgba(124, 106, 255, .25);
+    color: #a99aff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  }
+  .btn-op:hover  { background: var(--op-hover); border-color: rgba(124, 106, 255, .5); color: #c4baff; }
+  .btn-op:active { transform: scale(.94); }
+  
+  /* Clear */
+  .btn-clear {
+    background: rgba(255, 80, 100, .1);
+    border-color: rgba(255, 80, 100, .25);
+    color: #ff8099;
+  }
+  .btn-clear:hover  { background: rgba(255, 80, 100, .18); border-color: rgba(255, 80, 100, .5); }
+  .btn-clear:active { transform: scale(.94); }
+  
+  /* Delete / util */
+  .btn-del {
+    background: rgba(255, 140, 60, .08);
+    border-color: rgba(255, 140, 60, .2);
+    color: #ffb07a;
+  }
+  .btn-del:hover  { background: rgba(255, 140, 60, .16); border-color: rgba(255, 140, 60, .45); }
+  .btn-del:active { transform: scale(.94); }
+  
+  /* Equals */
+  .btn-eq {
+    background: linear-gradient(135deg, var(--eq-from), var(--eq-to));
+    border-color: transparent;
+    color: #fff;
+    font-weight: 700;
+    font-size: 22px;
+    box-shadow: 0 4px 20px rgba(124, 106, 255, .4), 0 2px 8px rgba(255, 106, 155, .25);
+  }
+  .btn-eq:hover  {
+    box-shadow: 0 6px 28px rgba(124, 106, 255, .55), 0 4px 14px rgba(255, 106, 155, .35);
+    transform: translateY(-1px);
+  }
+  .btn-eq:active { transform: scale(.94) translateY(0); }
+  
+  /* Wide zero button */
+  .btn-wide { grid-column: span 2; }
+  
+  /* Small function labels */
+  .btn-fn {
+    font-size: 13px;
+    letter-spacing: .03em;
+  }
+  
+  /* ── Footer Tag ─────────────────────────────── */
+  .tag {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: .08em;
+    opacity: .6;
+  }
+  
+  /* ── Error Shake ────────────────────────────── */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%       { transform: translateX(-6px); }
+    40%       { transform: translateX(6px); }
+    60%       { transform: translateX(-4px); }
+    80%       { transform: translateX(4px); }
+  }
+  .error-shake { animation: shake .35s ease; }
+  
